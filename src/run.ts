@@ -39,7 +39,13 @@ export async function run({
     githubApiBaseUrlV4: options.githubApiBaseUrlV4,
   });
 
-  core.info(JSON.stringify({ optionsFromGithub, actionOptions: options }));
+  // the token is a secret: it is left out of the log
+  core.info(
+    JSON.stringify({
+      optionsFromGithub,
+      actionOptions: { ...options, githubToken: undefined },
+    }),
+  );
 
   if (
     !optionsFromGithub.targetBranches &&
