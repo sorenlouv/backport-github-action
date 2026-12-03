@@ -114568,7 +114568,11 @@ async function run({ context, inputs, }) {
         repoOwner: options.repoOwner,
         githubApiBaseUrlV4: options.githubApiBaseUrlV4,
     });
-    info(JSON.stringify({ optionsFromGithub, actionOptions: options }));
+    // the token is a secret: it is left out of the log
+    info(JSON.stringify({
+        optionsFromGithub,
+        actionOptions: { ...options, githubToken: undefined },
+    }));
     if (!optionsFromGithub.targetBranches &&
         !optionsFromGithub.branchLabelMapping &&
         !options.branchLabelMapping) {

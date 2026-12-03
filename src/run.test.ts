@@ -83,6 +83,38 @@ describe('run', () => {
     });
   });
 
+  it('does not log the github token', async () => {
+    const { backportRun, getOptionsFromGithub } = await import('backport');
+    vi.mocked(backportRun).mockResolvedValue({ commits: [], results: [] });
+    vi.mocked(getOptionsFromGithub).mockResolvedValue({} as any);
+
+    await run({
+      inputs: {
+        githubToken: 'very-secret',
+        autoBackportLabelPrefix: 'backport-to-',
+        repoForkOwner: '',
+        copySourcePRReviewers: false,
+      },
+      context: {
+        repo: { owner: 'elastic', repo: 'kibana' },
+        payload: {
+          pull_request: {
+            merged: true,
+            number: 1345,
+            user: { login: 'sorenlouv' },
+          },
+        },
+        serverUrl: 'https://github.com',
+        apiUrl: 'https://api.github.com',
+        graphqlUrl: 'https://api.github.com/graphql',
+      } as unknown as Context,
+    });
+
+    const logged = vi.mocked(core.info).mock.calls.flat().join('\n');
+    expect(logged).toContain('actionOptions');
+    expect(logged).not.toContain('very-secret');
+  });
+
   it('skips backport gracefully when PR is not merged', async () => {
     const { backportRun } = await import('backport');
     const spy = vi.mocked(backportRun);
